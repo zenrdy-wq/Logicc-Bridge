@@ -22,6 +22,9 @@ const API_KEY = process.env.BRIDGE_API_KEY || "logicc-local";
 // Empty means direct. `none` or `-` also mean direct.
 export const UPSTREAM_PROXY = normaliseProxy(process.env.UPSTREAM_PROXY);
 
+// "http://user:pass@host:port" -> "http://user:***@host:port"
+const proxyLabel = (u) => (u ? u.replace(/\/\/([^:/@]+):[^@]*@/, "//$1:***@") : "direct");
+
 function normaliseProxy(raw) {
   const value = (raw || "").trim();
   if (!value || value.toLowerCase() === "none" || value === "-") return "";
@@ -530,6 +533,14 @@ const server = http.createServer(async (req, res) => {
     if (e.message === "browser_down") {
       return oaiError(res, 503, "Chrome bridge mati — jalanin ./start.sh", "browser_down");
     }
+    if (/^(fetch failed|other side closed|terminated|socket)/i.test(e.message)) {
+      return oaiError(
+        res,
+        502,
+        `tidak bisa mencapai Logicc lewat proxy (${proxyLabel(UPSTREAM_PROXY)}) — cek UPSTREAM_PROXY dan kredensialnya`,
+        "proxy_error"
+      );
+    }
     return oaiError(res, 500, e.message, "server_error");
   }
 });
@@ -563,7 +574,7 @@ wss.on("connection", (ws) => {
 
 server.listen(PORT, HOST, () => {
   console.log(
-    `logicc-bridge on http://${HOST}:${PORT}  upstream=${ORIGIN}  proxy=${UPSTREAM_PROXY || "direct"}`
+    `logicc-bridge on http://${HOST}:${PORT}  upstream=${ORIGIN}  proxy=${proxyLabel(UPSTREAM_PROXY)}`
   );
   console.log(`extension websocket: ws://${HOST}:${PORT}/ext`);
 });

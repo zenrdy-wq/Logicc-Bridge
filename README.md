@@ -28,6 +28,8 @@ the browser, because the server issues the API calls. Configure
 
 ## Setup
 
+Full walkthrough: [SETUP.md](SETUP.md).
+
 ```bash
 cp .env.example .env     # set UPSTREAM_PROXY
 ./start.sh
