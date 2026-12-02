@@ -1,0 +1,14 @@
+{
+  "name": "logicc-bridge-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAI-compatible local API for Logicc",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "undici": "^7.16.0",
+    "ws": "^8.18.3"
+  }
+}

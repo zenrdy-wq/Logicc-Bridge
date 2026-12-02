@@ -1,0 +1,10 @@
+# deps
+node_modules/
+
+# runtime
+chrome-profile/
+*.log
+.env
+
+# editor / os
+.DS_Store

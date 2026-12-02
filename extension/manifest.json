@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Logicc Bridge",
+  "version": "1.0.0",
+  "description": "Nerusin sesi login Logicc ke bridge OpenAI lokal (tanpa remote debugging).",
+  "host_permissions": ["https://app.logicc.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://app.logicc.com/*"],
+      "js": ["inject.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://app.logicc.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "128": "icon.png"
+  }
+}
