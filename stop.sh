@@ -1,11 +1,18 @@
 #!/bin/bash
-# Stops the bridge server. The browser and the proxy stay up by default;
-# `./stop.sh all` also closes the bundled Chrome profile.
+# Stops the bridge started by ./start.sh in this directory.
 set -uo pipefail
 cd "$(dirname "$0")"
 
-pm2 delete logicc-bridge >/dev/null 2>&1 && echo "bridge server dimatikan" || echo "bridge server tidak jalan"
-
-if [ "${1:-}" = "all" ]; then
-  pkill -f "user-data-dir=$PWD/chrome-profile" 2>/dev/null && echo "Chrome bridge ditutup"
+if [ -f .pid ] && kill "$(cat .pid)" 2>/dev/null; then
+  rm -f .pid
+  echo "bridge dihentikan"
+  exit 0
 fi
+
+# Fallback for a pid file lost to a reboot: match by working directory.
+found=0
+for pid in $(pgrep -f "index.mjs" 2>/dev/null); do
+  cwd=$(readlink -f "/proc/$pid/cwd" 2>/dev/null) || continue
+  [ "$cwd" = "$PWD/server" ] && kill "$pid" 2>/dev/null && found=1
+done
+[ "$found" = 1 ] && echo "bridge dihentikan" || echo "bridge tidak jalan"

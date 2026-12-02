@@ -12,6 +12,21 @@ import { ProxyAgent, fetch as uFetch } from "undici";
 import { WebSocketServer } from "ws";
 import { getToken, pageUrl, extension } from "./token.mjs";
 
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+// Load .env from the repo root so `node server/index.mjs` works on its own.
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const envFile = join(root, ".env");
+if (existsSync(envFile)) {
+  for (const line of readFileSync(envFile, "utf8").split("\n")) {
+    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
+    if (!m || m[1] in process.env) continue;
+    process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
+  }
+}
+
 const PORT = Number(process.env.PORT || 8790);
 const HOST = process.env.HOST || "127.0.0.1";
 const ORIGIN = process.env.LOGICC_ORIGIN || "https://app.logicc.com";

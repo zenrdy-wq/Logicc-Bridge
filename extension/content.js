@@ -2,9 +2,12 @@
 // over WebSocket, and shows a small status badge.
 
 (() => {
-  const WS_URL = "ws://127.0.0.1:8801/ext";
+  // Port follows the server config via chrome.storage; 8801 is the default.
   const TAG = "__logicc_bridge__";
   const RECONNECT_MS = 3000;
+
+  let port = 8801;
+  const wsUrl = () => `ws://127.0.0.1:${port}/ext`;
 
   let socket = null;
   let lastToken = "";
@@ -89,7 +92,7 @@
   function connect() {
     mountBadge();
     try {
-      socket = new WebSocket(WS_URL);
+      socket = new WebSocket(wsUrl());
     } catch {
       setTimeout(connect, RECONNECT_MS);
       return;
@@ -126,9 +129,21 @@
     socket.onerror = () => setStatus("off");
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", connect);
-  } else {
-    connect();
+  const start = () => {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", connect);
+    } else {
+      connect();
+    }
+  };
+
+  try {
+    chrome.storage?.local?.get("port", (v) => {
+      const p = Number(v?.port);
+      if (Number.isInteger(p) && p > 0) port = p;
+      start();
+    });
+  } catch {
+    start();
   }
 })();

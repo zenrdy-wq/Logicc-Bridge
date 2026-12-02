@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Logicc Bridge</title>
+    <style>
+      body {
+        font: 14px system-ui, sans-serif;
+        margin: 2rem;
+        max-width: 26rem;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      input {
+        width: 8rem;
+        padding: 0.3rem;
+        font: inherit;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.45rem 1rem;
+        font: inherit;
+      }
+      p {
+        color: #555;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Logicc Bridge</h1>
+    <label for="port">Server port</label>
+    <input id="port" type="number" min="1" max="65535" />
+    <button id="save">Save</button>
+    <p id="state"></p>
+    <p>
+      Must match <code>PORT</code> in the server's <code>.env</code>. Reload the
+      Logicc tab after changing it.
+    </p>
+    <script src="options.js"></script>
+  </body>
+</html>

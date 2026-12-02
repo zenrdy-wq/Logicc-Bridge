@@ -31,23 +31,20 @@ the browser, because the server issues the API calls. Configure
 Full walkthrough: [SETUP.md](SETUP.md).
 
 ```bash
-cp .env.example .env     # set UPSTREAM_PROXY
 ./start.sh
 ```
 
-`start.sh` verifies the exit country, launches Chrome on that proxy, loads the
-extension, and starts the server. It is idempotent.
+It installs dependencies on first run, creates `.env` from `.env.example`, starts
+the server and waits for the extension. **It never launches a browser** — use
+whichever Chrome you like.
 
 On first run, log in to Logicc in the Chrome window. Afterwards `./start.sh`
 suffices; when the session expires, log in again and the bridge picks up the new
 token automatically.
 
-Stop with `./stop.sh` (server only) or `./stop.sh all` (server and browser).
+Stop with `./stop.sh`.
 
-### Using your own browser
-
-The bundled profile is convenient but not required. Install the extension in any
-Chrome instance:
+## Install the extension
 
 1. Open `chrome://extensions`
 2. Enable **Developer mode**
@@ -55,8 +52,8 @@ Chrome instance:
 4. Open `https://app.logicc.com` — the badge in the lower left turns green when
    the connection is up
 
-That browser must also reach Logicc through a German exit. CDP is used only as a
-fallback when no extension tab is connected.
+The browser must reach Logicc through a German exit; a VPN is fine. No debug
+port is needed. CDP is only a fallback when no extension tab is connected.
 
 ## Usage
 
@@ -93,8 +90,7 @@ Settings come from environment variables; `.env` is read by `start.sh`.
 | `UPSTREAM_PROXY` | – | exit proxy, any `http`/`https`/`socks5` URL with optional credentials |
 | `PORT` | `8801` | listen port, bound to localhost |
 | `BRIDGE_API_KEY` | `logicc-local` | key clients must present |
-| `CHROME` | autodetect | browser binary |
-| `CHROME_DEBUG` | `9222` | debug port used for the CDP fallback |
+| `CHROME_DEBUG` | `9222` | debug port, CDP fallback only |
 | `CDP_BASE` | `http://127.0.0.1:9222` | CDP endpoint |
 | `LOGICC_ORIGIN` | `https://app.logicc.com` | upstream origin |
 

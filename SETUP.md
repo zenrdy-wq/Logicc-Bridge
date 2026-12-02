@@ -76,30 +76,35 @@ Set `UPSTREAM_PROXY=none`. Only safe when the machine itself always exits in
 Germany; without a kill switch a dropped tunnel silently falls back to the host
 IP and gets `403`.
 
-## 4. Configure
+## 4. Install the extension
 
-```bash
-cp .env.example .env
-$EDITOR .env
-```
+The bridge never launches a browser. Install the extension in whichever Chrome
+you already use:
 
-At minimum set `UPSTREAM_PROXY` and change `BRIDGE_API_KEY`.
+1. Open `chrome://extensions`
+2. Enable **Developer mode**
+3. **Load unpacked** and select the `extension/` folder of this repository
+4. Open `https://app.logicc.com` and log in — the badge in the lower left turns
+   green once it reaches the server
 
-## 5. Start
+That browser must reach Logicc through a German exit (a VPN is fine). The
+extension needs no debug port.
+
+## 5. Configure
+
+Edit `UPSTREAM_PROXY` in `.env`. Restart after changing it.
+
+## 6. Start
 
 ```bash
 ./start.sh
 ```
 
-This verifies the exit country, opens Chrome on that proxy with a dedicated
-profile, loads the extension, and starts the server. Every step is skipped when
-already satisfied.
+It installs dependencies on first run, creates `.env` from `.env.example`, starts
+the server, and waits for the extension. Nothing is relaunched or overwritten.
 
-## 6. Log in once
-
-A Chrome window appears on `app.logicc.com`. Log in. The badge in the lower left
-must turn green. `curl http://127.0.0.1:8801/health` must report
-`{"token":true}`.
+Change `PORT` in `.env` if the port is taken. The extension reads the same value
+from extension settings — right-click the extension icon, **Options**.
 
 ## 7. Verify
 

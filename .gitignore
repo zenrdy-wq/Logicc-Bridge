@@ -8,3 +8,4 @@ chrome-profile/
 
 # editor / os
 .DS_Store
+.pid
